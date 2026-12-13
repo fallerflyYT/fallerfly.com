@@ -1,6 +1,8 @@
-# Keeps the site's video list and view counts in sync with the YouTube channel.
-# Writes videos.json to the `data` branch; index.html reads it from there, so
-# main's history stays clean and the site never needs a rebuild.
+# Keeps the site's live data in sync, written to the `data` branch so main's
+# history stays clean and the site never needs a rebuild:
+#   videos.json      YouTube uploads + view counts (home + YouTube tabs)
+#   resources.json   texture pack / mod releases, patch notes, download counts
+#   stats.enc.json   private visitor + download stats, encrypted for /stats
 name: Update videos
 
 on:
@@ -9,7 +11,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/update_videos.py, .github/workflows/update-videos.yml]
+    paths: [scripts/**, resources.json, .github/workflows/update-videos.yml]
+  release:
+    types: [published, edited, deleted, unpublished]
 
 permissions:
   contents: write
@@ -30,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - run: pip install --quiet --upgrade yt-dlp
+      - run: pip install --quiet --upgrade yt-dlp cryptography
 
       - name: Check out the data branch
         run: |
@@ -48,14 +52,28 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: python scripts/update_videos.py data/videos.json
 
+      - name: Fetch pack and mod releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/update_resources.py resources.json data/resources.json
+
+      - name: Collect private stats
+        continue-on-error: true
+        env:
+          STATS_PASSWORD: ${{ secrets.STATS_PASSWORD }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+        run: python scripts/update_stats.py data/resources.json data/stats.enc.json
+
       - name: Publish
         working-directory: data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add videos.json
+          git add -A
           # replace the single commit each time so the branch never grows
-          git commit --quiet --amend -m 'Update videos.json' 2>/dev/null || git commit --quiet -m 'Update videos.json'
+          git commit --quiet --amend -m 'Update site data' 2>/dev/null || git commit --quiet -m 'Update site data'
           git push --force origin HEAD:refs/heads/data
 
       # GitHub pauses scheduled workflows after 60 days without repo activity;
