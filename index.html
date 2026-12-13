@@ -20,6 +20,24 @@
 <meta name="twitter:title" content="Fallerfly — You Either Fall or Fly">
 <meta name="twitter:description" content="Minecraft PVP: tier testing, hitsync combos, send duels.">
 <meta name="twitter:image" content="https://fallerfly.com/assets/og.jpg">
+<!-- Visitor counting: GoatCounter (no cookies, no personal data). Each tab
+     counts as a page (/home, /resources, ...); download clicks are events.
+     Dashboard: https://fallerfly.goatcounter.com  ·  private summary: /stats -->
+<script>
+  window.goatcounter = { no_onload: true };
+  (function () {
+    var queue = [];
+    window.fallerflyCount = function (o) {
+      if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count(o); } else { queue.push(o); }
+    };
+    window.fallerflyCountReady = function () { while (queue.length) { window.goatcounter.count(queue.shift()); } };
+    var TITLES = { home: 'Home', youtube: 'YouTube', discord: 'Discord', setup: 'Specs', resources: 'Resources', contact: 'Contact' };
+    document.addEventListener('tabchange', function (e) {
+      window.fallerflyCount({ path: '/' + e.detail, title: TITLES[e.detail] || e.detail });
+    });
+  })();
+</script>
+<script data-goatcounter="https://fallerfly.goatcounter.com/count" async src="//gc.zgo.at/count.js" onload="fallerflyCountReady()"></script>
 </head>
 <body>
 <title>Fallerfly — You Either Fall or Fly</title>
@@ -621,6 +639,75 @@
   }
   .perk .buy:hover, .perk .buy:focus-visible { border-color: var(--red); color: #FFD9D6; }
 
+  /* ============ RESOURCES tab (live from GitHub Releases) ============ */
+  .res-list { display: grid; gap: 18px; }
+  .res-item {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: 24px; display: grid; grid-template-columns: 1fr auto; gap: 8px 28px;
+  }
+  .res-item h3 { margin: 0; font-size: 20px; font-weight: 700; }
+  .res-item .res-desc { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+  .res-count { grid-column: 2; grid-row: 1 / span 2; text-align: right; align-self: start; }
+  .res-count b { display: block; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: 0.5px; }
+  .res-count span { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; }
+  .res-body { grid-column: 1 / -1; margin-top: 14px; }
+  .res-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .res-pick .lbl { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: 1.1px; margin-right: 4px; min-width: 76px; }
+  .chip {
+    padding: 6px 12px; border-radius: var(--r-pill); background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip:hover { border-color: #4a3f52; }
+  .chip.on { border-color: var(--red); background: rgba(226, 35, 26, 0.14); color: #FFD9D6; }
+  .res-get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .res-dl {
+    display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: var(--r-pill);
+    background: var(--red); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none;
+    box-shadow: var(--glow); transition: background .2s;
+  }
+  .res-dl:hover, .res-dl:focus-visible { background: var(--red-hot); }
+  .res-dl svg { width: 18px; height: 18px; fill: currentColor; }
+  .res-dl small { font-weight: 600; opacity: .8; font-size: 12.5px; }
+  .res-meta { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .res-meta strong { color: var(--text); font-weight: 600; }
+  .res-sha { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .res-sha code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; color: #d8cfd6; }
+  .res-sha button { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .res-sha button:hover { color: var(--text); }
+  .res-notes { grid-column: 1 / -1; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .res-notes > summary { cursor: pointer; font-weight: 700; font-size: 14.5px; list-style: none; display: flex; align-items: center; gap: 8px; }
+  .res-notes > summary::-webkit-details-marker { display: none; }
+  .res-notes > summary::before { content: '›'; display: inline-block; transition: transform .2s; color: var(--red); font-size: 20px; line-height: 1; }
+  .res-notes[open] > summary::before { transform: rotate(90deg); }
+  .rel { padding: 16px 0 4px 18px; border-left: 2px solid var(--line); margin-left: 4px; position: relative; }
+  .rel::before { content: ''; position: absolute; left: -6px; top: 22px; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .rel.latest::before { background: var(--red); }
+  .rel-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .rel-h b { font-size: 16px; }
+  .rel-h span { color: var(--muted); font-size: 13px; }
+  .rel-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 2px 7px; border-radius: 5px; background: rgba(226, 35, 26, 0.18); color: #FFD9D6; }
+  .rel-notes { color: #d9d0d6; font-size: 14px; line-height: 1.55; }
+  .rel-notes h4 { margin: 10px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .rel-notes ul { margin: 4px 0; padding-left: 20px; }
+  .rel-notes p { margin: 6px 0; }
+  .rel-notes code { background: var(--bg-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12.5px; }
+  .rel-notes a { color: #FFD9D6; }
+  .rel-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+  .rel-files a { font-size: 12.5px; color: var(--muted); text-decoration: none; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; }
+  .rel-files a:hover { color: var(--text); border-color: #4a3f52; }
+  .res-safe { margin-top: 18px; color: var(--muted); font-size: 13.5px; max-width: 760px; }
+  .res-safe summary { cursor: pointer; color: var(--text); font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+  .res-safe summary::-webkit-details-marker { display: none; }
+  .res-safe summary::before { content: '›'; color: var(--red); font-size: 20px; line-height: 1; transition: transform .2s; }
+  .res-safe[open] summary::before { transform: rotate(90deg); }
+  .res-safe p { margin: 8px 0 0; }
+  .res-safe code { background: var(--bg-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12.5px; color: #d8cfd6; }
+  @media (max-width: 640px) {
+    .res-item { grid-template-columns: 1fr; padding: 20px; }
+    .res-count { grid-column: 1; grid-row: auto; text-align: left; display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+    .res-count b { font-size: 32px; }
+  }
+
   /* ============ HELP tab ============ */
   .ask-card {
     max-width: 780px; margin-top: 26px; padding: 24px;
@@ -930,27 +1017,38 @@
   </div>
 
   <!-- ================= RESOURCES ================= -->
+  <!-- Filled in from GitHub Releases (see resources.json). The cards below
+       stay as they are until a pack or mod has its first release. -->
   <div class="tab" id="tab-resources">
     <div class="wrap">
       <section class="block" style="padding-top:44px; border-top:0">
         <div class="sec-head"><h2 class="display">Texture pack</h2></div>
-        <div class="dc-perks" style="padding-top:0">
-          <div class="perk res-card">
-            <h3>Current pack</h3>
-            <p class="hw-name">Coming soon</p>
-            <p>The pack used in the videos will be posted here.</p>
+        <div class="res-list" id="resPacks">
+          <div class="dc-perks" style="padding-top:0">
+            <div class="perk res-card">
+              <h3>Current pack</h3>
+              <p class="hw-name">Coming soon</p>
+              <p>The pack used in the videos will be posted here.</p>
+            </div>
           </div>
         </div>
       </section>
 
       <section class="block">
         <div class="sec-head"><h2 class="display">Custom mods</h2></div>
-        <div class="dc-perks" style="padding-top:0">
-          <div class="perk res-card">
-            <h3>In the works</h3>
-            <p>Custom mods are being built. They'll show up here with downloads when they're ready.</p>
+        <div class="res-list" id="resMods">
+          <div class="dc-perks" style="padding-top:0">
+            <div class="perk res-card">
+              <h3>In the works</h3>
+              <p>Custom mods are being built. They'll show up here with downloads when they're ready.</p>
+            </div>
           </div>
         </div>
+        <details class="res-safe">
+          <summary>Is it safe to download?</summary>
+          <p>Every file is hosted on GitHub, and the link takes you straight there. Each download shows its SHA-256 fingerprint, a code that changes if even one byte of the file is different.</p>
+          <p>To check a file on Windows, open Command Prompt in your Downloads folder and run <code>certutil -hashfile FILE_NAME SHA256</code>. On Mac or Linux, run <code>shasum -a 256 FILE_NAME</code>. If the code matches the one shown here, you have the exact file I uploaded.</p>
+        </details>
       </section>
     </div>
   </div>
@@ -1393,6 +1491,225 @@
 
       if (dots.length > 0) { requestAnimationFrame(draw); } else { running = false; }
     }
+  }
+})();
+</script>
+<script>
+/* ---------- Resources tab: packs + mods from GitHub Releases ----------
+   .github/workflows/update-videos.yml writes resources.json to the data branch
+   from the releases listed in resources.json on main (download counts,
+   patch notes, checksums). Until something has a release, the placeholder
+   cards in the HTML stay put. */
+(function () {
+  var RES_URL = 'https://raw.githubusercontent.com/fallerflyyt/fallerfly.com/data/resources.json';
+  var DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM4 19h16v2H4z"/></svg>';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text != null) { e.textContent = text; }
+    return e;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n) { return (n || 0).toLocaleString('en-US'); }
+  function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function date(iso) {
+    return iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  }
+  function cmpVer(a, b) {
+    var x = a.split('.'), y = b.split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var d = (parseInt(y[i], 10) || 0) - (parseInt(x[i], 10) || 0);
+      if (d) { return d; }
+    }
+    return 0;
+  }
+  var LOADERS = { fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge', quilt: 'Quilt' };
+
+  /* small, safe Markdown for patch notes: everything is escaped first */
+  function inline(t) {
+    return esc(t)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  }
+  function notesHtml(md) {
+    var out = [], list = false, para = [];
+    function flushPara() { if (para.length) { out.push('<p>' + para.join(' ') + '</p>'); para = []; } }
+    function closeList() { if (list) { out.push('</ul>'); list = false; } }
+    (md || '').replace(/\r/g, '').split('\n').forEach(function (line) {
+      if (/^\s*\*\*Full Changelog\*\*/i.test(line)) { return; }
+      var m;
+      if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) { flushPara(); closeList(); out.push('<h4>' + inline(m[1]) + '</h4>'); }
+      else if ((m = line.match(/^\s*[-*+]\s+(.*)$/))) { flushPara(); if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(m[1]) + '</li>'); }
+      else if (!line.trim()) { flushPara(); closeList(); }
+      else { closeList(); para.push(inline(line.trim())); }
+    });
+    flushPara(); closeList();
+    return out.join('') || '<p>No notes for this version.</p>';
+  }
+
+  function track(res, rel, f) {
+    if (window.fallerflyCount) {
+      window.fallerflyCount({ path: 'download/' + res.id + '/' + rel.version + (f.mc.length ? '/mc' + f.mc[0] : ''), title: f.name, event: true });
+    }
+  }
+
+  function renderItem(res) {
+    var stable = res.releases.filter(function (r) { return !r.prerelease; });
+    var pool = stable.length ? stable : res.releases;
+    var mcs = {}, loaders = {};
+    pool.forEach(function (r) {
+      r.files.forEach(function (f) {
+        f.mc.forEach(function (v) { mcs[v] = 1; });
+        if (f.loader) { loaders[f.loader] = 1; }
+      });
+    });
+    mcs = Object.keys(mcs).sort(cmpVer);
+    loaders = Object.keys(loaders);
+    var state = { mc: mcs[0] || null, loader: loaders[0] || null };
+
+    var card = el('article', 'res-item');
+    var head = el('div');
+    head.appendChild(el('h3', '', res.name));
+    if (res.description) { head.appendChild(el('p', 'res-desc', res.description)); }
+    card.appendChild(head);
+    var count = el('div', 'res-count');
+    count.appendChild(el('b', '', num(res.downloads)));
+    count.appendChild(el('span', '', 'downloads'));
+    card.appendChild(count);
+
+    var body = el('div', 'res-body');
+    card.appendChild(body);
+
+    function chips(label, values, key, names) {
+      if (values.length < 2 && key === 'loader') { return null; }
+      if (!values.length) { return null; }
+      var row = el('div', 'res-pick');
+      row.appendChild(el('span', 'lbl', label));
+      values.forEach(function (v) {
+        var b = el('button', 'chip' + (state[key] === v ? ' on' : ''), names ? (names[v] || v) : v);
+        b.type = 'button';
+        b.addEventListener('click', function () { state[key] = v; draw(); });
+        row.appendChild(b);
+      });
+      return row;
+    }
+
+    function pick() {
+      for (var i = 0; i < pool.length; i++) {
+        var r = pool[i];
+        for (var j = 0; j < r.files.length; j++) {
+          var f = r.files[j];
+          if ((!state.mc || f.mc.indexOf(state.mc) >= 0) && (!state.loader || !f.loader || f.loader === state.loader)) {
+            return { rel: r, file: f };
+          }
+        }
+      }
+      return null;
+    }
+
+    function draw() {
+      body.textContent = '';
+      var a = chips('Minecraft', mcs, 'mc');
+      var b = chips('Loader', loaders, 'loader', LOADERS);
+      if (a) { body.appendChild(a); }
+      if (b) { body.appendChild(b); }
+      var hit = pick();
+      var get = el('div', 'res-get');
+      if (!hit) {
+        get.appendChild(el('p', 'res-meta', 'No file for this combination yet.'));
+        body.appendChild(get);
+        return;
+      }
+      var link = el('a', 'res-dl');
+      link.href = hit.file.url;
+      link.rel = 'noopener';
+      link.innerHTML = DL_ICON + ' Download v' + esc(hit.rel.version) + ' <small>' + size(hit.file.size) + '</small>';
+      link.addEventListener('click', function () { track(res, hit.rel, hit.file); });
+      get.appendChild(link);
+      var meta = el('div', 'res-meta');
+      meta.innerHTML = '<strong>' + esc(hit.file.name) + '</strong><br>Released ' + esc(date(hit.rel.date)) +
+        ' · ' + num(hit.rel.downloads) + ' downloads of this version';
+      get.appendChild(meta);
+      body.appendChild(get);
+      if (hit.file.sha256) {
+        var sha = el('div', 'res-sha');
+        sha.appendChild(el('span', '', 'SHA-256'));
+        var code = el('code', '', hit.file.sha256.slice(0, 16) + '…' + hit.file.sha256.slice(-8));
+        code.title = hit.file.sha256;
+        sha.appendChild(code);
+        var copy = el('button', '', 'Copy full code');
+        copy.type = 'button';
+        copy.addEventListener('click', function () {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(hit.file.sha256).then(function () {
+              copy.textContent = 'Copied';
+              setTimeout(function () { copy.textContent = 'Copy full code'; }, 1600);
+            });
+          }
+        });
+        sha.appendChild(copy);
+        body.appendChild(sha);
+      }
+    }
+    draw();
+
+    var notes = el('details', 'res-notes');
+    notes.appendChild(el('summary', '', 'Patch notes and older versions (' + res.releases.length + ')'));
+    res.releases.forEach(function (r, i) {
+      var rel = el('div', 'rel' + (i === 0 ? ' latest' : ''));
+      var h = el('div', 'rel-h');
+      h.appendChild(el('b', '', 'v' + r.version));
+      if (i === 0) { h.appendChild(el('span', 'rel-tag', 'Latest')); }
+      if (r.prerelease) { h.appendChild(el('span', 'rel-tag', 'Beta')); }
+      h.appendChild(el('span', '', date(r.date) + ' · ' + num(r.downloads) + ' downloads'));
+      rel.appendChild(h);
+      var n = el('div', 'rel-notes');
+      n.innerHTML = notesHtml(r.notes);
+      rel.appendChild(n);
+      if (r.files.length) {
+        var files = el('div', 'rel-files');
+        r.files.forEach(function (f) {
+          var fa = el('a', '', (f.mc.length ? 'MC ' + f.mc.join(', ') + (f.loader ? ' · ' + (LOADERS[f.loader] || f.loader) : '') : f.name) + ' ↓');
+          fa.href = f.url;
+          fa.title = f.name + (f.sha256 ? '\nSHA-256 ' + f.sha256 : '');
+          fa.rel = 'noopener';
+          fa.addEventListener('click', function () { track(res, r, f); });
+          files.appendChild(fa);
+        });
+        rel.appendChild(files);
+      }
+      notes.appendChild(rel);
+    });
+    card.appendChild(notes);
+    return card;
+  }
+
+  function render(data) {
+    var groups = { pack: document.getElementById('resPacks'), mod: document.getElementById('resMods') };
+    var filled = {};
+    (data.resources || []).forEach(function (res) {
+      if (!res.releases || !res.releases.length) { return; }
+      var box = groups[res.kind === 'pack' ? 'pack' : 'mod'];
+      if (!box) { return; }
+      var kind = res.kind === 'pack' ? 'pack' : 'mod';
+      if (!filled[kind]) { box.textContent = ''; filled[kind] = true; }
+      box.appendChild(renderItem(res));
+    });
+  }
+
+  window.fallerflyRenderResources = render;   // used by previews
+  if (window.fetch) {
+    fetch(RES_URL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { render(d); } })
+      .catch(function () {});
   }
 })();
 </script>

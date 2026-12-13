@@ -1,0 +1,21 @@
+{
+  "_how_to": [
+    "Each entry below is one texture pack or mod shown on the Resources tab.",
+    "To publish a version: on GitHub open Releases > Draft a new release in the repo named under 'repo',",
+    "make a tag like  <id>-v1.2.0  (for example  pack-v1.0  or  hitsync-v1.2.0),",
+    "write the patch notes in the release description, and attach the file(s).",
+    "For mods, put the Minecraft version and loader in each file name, for example",
+    "  hitsync-1.2.0-fabric-mc1.21.4.jar",
+    "so the site can offer the right file for each Minecraft version. A release can hold one file per Minecraft version.",
+    "The site picks new releases up within about 15 minutes. Only the finished files are posted, never the source code."
+  ],
+  "resources": [
+    {
+      "id": "pack",
+      "kind": "pack",
+      "name": "Fallerfly Pack",
+      "description": "The texture pack used in the videos.",
+      "repo": "fallerflyyt/fallerfly.com"
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0A0C">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
+<title>Stats · Fallerfly</title>
+<!--
+  Private stats. The numbers are collected by .github/workflows/update-videos.yml
+  (scripts/update_stats.py) and published as data/stats.enc.json, encrypted with
+  the STATS_PASSWORD repo secret (PBKDF2-SHA256 + AES-256-GCM). This page holds
+  no secrets: it asks for the password and decrypts in the browser.
+-->
+<style>
+  @font-face { font-family: 'Anton'; src: url(/assets/fonts/anton.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Instrument Sans'; src: url(/assets/fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+  :root {
+    --bg: #0B0A0C; --bg-2: #131114; --panel: #17141A; --panel-2: #1F1B22; --line: #2B2531;
+    --red: #E2231A; --red-hot: #FF3B30; --red-deep: #8E120D; --text: #F4EFF0; --muted: #A2979F;
+    --r-lg: 22px; --r-pill: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background: radial-gradient(1100px 500px at 80% -100px, rgba(142, 18, 13, 0.35), transparent 65%), var(--bg);
+    font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 22px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header a.brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+  header img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--red); }
+  .display { font-family: 'Anton', 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.5px; margin: 0; }
+  header .display { font-size: 22px; }
+  .sub { color: var(--muted); font-size: 13.5px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: var(--r-pill);
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 14px; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--red); }
+  .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.red:hover { background: var(--red-hot); }
+
+  /* lock screen */
+  .lock { max-width: 420px; margin: 12vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; }
+  .lock h1 { font-size: 34px; margin-bottom: 6px; }
+  .lock p { color: var(--muted); margin: 0 0 18px; font-size: 14.5px; }
+  .lock input[type=password] {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2);
+    color: var(--text); font: inherit; font-size: 15px; margin-bottom: 12px;
+  }
+  .lock input[type=password]:focus { outline: none; border-color: var(--red); }
+  .lock label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+  .lock .btn { width: 100%; justify-content: center; }
+  .err { color: #ff8a83; font-size: 13.5px; min-height: 18px; margin-top: 10px; }
+
+  /* dashboard */
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 26px 0; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .tile span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.1px; }
+  .tile b { display: block; font-family: 'Anton', sans-serif; font-weight: 400; font-size: 38px; line-height: 1.1; margin-top: 6px; }
+  .tile.hot { border-color: rgba(226, 35, 26, 0.55); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px; min-width: 0; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+  .card h2 small { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .note { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .rows { display: grid; gap: 7px; }
+  .row { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; font-size: 14px; border-radius: 8px; overflow: hidden; }
+  .row i { position: absolute; inset: 0 auto 0 0; background: rgba(226, 35, 26, 0.16); border-radius: 8px; }
+  .row span, .row b { position: relative; }
+  .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row b { font-variant-numeric: tabular-nums; }
+  .chart svg { width: 100%; height: 190px; display: block; }
+  .chart .bar { fill: var(--red); }
+  .chart .bar:hover { fill: var(--red-hot); }
+  .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .chart line { stroke: var(--line); }
+  .res { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .res:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .res-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .res-h b { font-size: 15.5px; }
+  .res-h strong { font-family: 'Anton', sans-serif; font-weight: 400; font-size: 26px; }
+  .foot { margin-top: 22px; color: var(--muted); font-size: 12.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .foot a { color: var(--muted); }
+  [hidden] { display: none !important; }
+  @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/"><img src="/assets/pfp-new.png" alt=""><span class="display">Fallerfly</span></a>
+    <div id="tools" hidden>
+      <a class="btn" href="https://fallerfly.goatcounter.com" target="_blank" rel="noopener">Full visitor dashboard ↗</a>
+      <button class="btn" id="lockBtn" type="button">Lock</button>
+    </div>
+  </header>
+
+  <form class="lock" id="lock" autocomplete="on">
+    <h1 class="display">Private stats</h1>
+    <p>Visitors and downloads for fallerfly.com. Enter your stats password to unlock them.</p>
+    <input type="text" name="username" value="fallerfly-stats" autocomplete="username" hidden>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Stats password" required>
+    <label><input type="checkbox" id="remember"> Remember on this device</label>
+    <button class="btn red" type="submit" id="go">Unlock</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <main id="dash" hidden></main>
+</div>
+
+<script>
+(function () {
+  var DATA_URL = 'https://raw.githubusercontent.com/fallerflyyt/fallerfly.com/data/stats.enc.json';
+  var KEY = 'fallerfly-stats-pw';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function num(n) { return (n || 0).toLocaleString('en-US'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ago(iso) {
+    var m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (m < 1) { return 'just now'; }
+    if (m < 60) { return m + ' min ago'; }
+    if (m < 1440) { return Math.round(m / 60) + ' h ago'; }
+    return Math.round(m / 1440) + ' days ago';
+  }
+
+  function fetchBox() {
+    return fetch(DATA_URL + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { throw new Error('No stats published yet. Add the STATS_PASSWORD secret on GitHub and wait for the next 15-minute update.'); }
+      if (!r.ok) { throw new Error('Could not load the stats file (' + r.status + ').'); }
+      return r.json();
+    });
+  }
+
+  function decrypt(box, password) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(box.salt), iterations: box.iter },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      })
+      .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, key, b64(box.data)); })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); },
+            function () { throw new Error('Wrong password.'); });
+  }
+
+  function rows(list, label) {
+    if (!list || !list.length) { return '<p class="note">Nothing yet.</p>'; }
+    var max = Math.max.apply(null, list.map(function (x) { return x.n; })) || 1;
+    return '<div class="rows">' + list.map(function (x) {
+      return '<div class="row"><i style="width:' + (x.n / max * 100).toFixed(1) + '%"></i><span title="' + esc(label(x)) + '">' +
+        esc(label(x)) + '</span><b>' + num(x.n) + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  function chart(daily) {
+    if (!daily || !daily.length) { return '<p class="note">No visits recorded yet.</p>'; }
+    var W = 1000, H = 190, padL = 34, padB = 22, n = daily.length;
+    var max = Math.max(1, Math.max.apply(null, daily.map(function (d) { return d.n; })));
+    var step = Math.pow(10, Math.floor(Math.log10(max)));
+    var top = Math.ceil(max / step) * step;
+    var bw = (W - padL) / n, s = '';
+    [0, 0.5, 1].forEach(function (f) {
+      var y = (H - padB) - f * (H - padB - 8);
+      s += '<line x1="' + padL + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/>' +
+        '<text x="' + (padL - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + num(Math.round(top * f)) + '</text>';
+    });
+    daily.forEach(function (d, i) {
+      var h = d.n / top * (H - padB - 8), x = padL + i * bw;
+      var label = new Date(d.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      s += '<rect class="bar" x="' + (x + bw * 0.15) + '" width="' + (bw * 0.7) + '" y="' + (H - padB - h) + '" height="' + Math.max(h, d.n ? 2 : 0) +
+        '" rx="2"><title>' + label + ': ' + num(d.n) + ' visits</title></rect>';
+      if (i % 5 === 0 || i === n - 1) { s += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + label + '</text>'; }
+    });
+    return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + s + '</svg></div>';
+  }
+
+  function render(d) {
+    var v = d.visitors || {}, daily = v.daily || [];
+    var today = daily.length ? daily[daily.length - 1].n : 0;
+    var week = daily.slice(-7).reduce(function (a, x) { return a + x.n; }, 0);
+    var downloads = (d.downloads || []).reduce(function (a, r) { return a + r.total; }, 0);
+    var siteClicks = (v.events || []).filter(function (e) { return /^download\//.test(e.name); });
+    var tabs = (v.pages || []).map(function (p) { return { n: p.n, name: p.title || p.name }; });
+
+    var h = '';
+    h += '<div class="tiles">' +
+      '<div class="tile"><span>Visits today</span><b>' + num(today) + '</b></div>' +
+      '<div class="tile"><span>Last 7 days</span><b>' + num(week) + '</b></div>' +
+      '<div class="tile"><span>Last 30 days</span><b>' + num(v.month_total) + '</b></div>' +
+      '<div class="tile"><span>All time</span><b>' + num(v.all_time) + '</b></div>' +
+      '<div class="tile hot"><span>Downloads</span><b>' + num(downloads) + '</b></div></div>';
+    if (d.visitors_error) { h += '<p class="note" style="margin:-10px 0 18px">Visitor numbers unavailable: ' + esc(d.visitors_error) + '</p>'; }
+    h += '<div class="grid">';
+    h += '<section class="card wide"><h2>Visits per day <small>last 30 days</small></h2>' + chart(daily.slice(-30)) + '</section>';
+    h += '<section class="card"><h2>Where visitors come from <small>30 days</small></h2>' + rows(v.referrers, function (x) { return x.name; }) + '</section>';
+    h += '<section class="card"><h2>Countries <small>30 days</small></h2>' + rows(v.countries, function (x) { return x.name; }) + '</section>';
+    h += '<section class="card"><h2>Most viewed tabs <small>30 days</small></h2>' + rows(tabs, function (x) { return x.name; }) + '</section>';
+    h += '<section class="card"><h2>Devices <small>30 days</small></h2>' + rows(v.systems, function (x) { return x.name; }) +
+      '<div style="height:12px"></div>' + rows(v.browsers, function (x) { return x.name; }) + '</section>';
+
+    h += '<section class="card wide"><h2>Downloads by version <small>all time, from GitHub</small></h2>';
+    if (!(d.downloads || []).length) { h += '<p class="note">No packs or mods released yet.</p>'; }
+    (d.downloads || []).forEach(function (r) {
+      h += '<div class="res"><div class="res-h"><b>' + esc(r.name) + '</b><strong>' + num(r.total) + '</strong></div>' +
+        rows(r.versions, function (x) { return 'v' + x.version + (x.date ? ' · ' + new Date(x.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''); }) + '</div>';
+    });
+    h += '</section>';
+    h += '<section class="card wide"><h2>Download clicks on fallerfly.com <small>30 days</small></h2>' +
+      '<p class="note" style="margin-bottom:10px">Clicks on the site\'s download buttons. GitHub\'s count above also includes direct links shared elsewhere.</p>' +
+      rows(siteClicks, function (x) { return x.name.replace(/^download\//, '').replace(/\//g, ' · '); }) + '</section>';
+    h += '</div>';
+    h += '<div class="foot"><span>Updated ' + esc(ago(d.updated)) + ' · refreshes every 15 minutes</span>' +
+      '<span>Your own visits count too. To stop that, open <a href="https://fallerfly.com/#toggle-goatcounter">fallerfly.com/#toggle-goatcounter</a> once on each browser.</span></div>';
+    $('dash').innerHTML = h;
+  }
+
+  function unlock(pw, remember) {
+    $('err').textContent = '';
+    $('go').disabled = true;
+    $('go').textContent = 'Unlocking…';
+    return fetchBox().then(function (box) { return decrypt(box, pw); }).then(function (data) {
+      if (remember) { localStorage.setItem(KEY, pw); }
+      render(data);
+      $('lock').hidden = true;
+      $('dash').hidden = false;
+      $('tools').hidden = false;
+    }).catch(function (e) {
+      localStorage.removeItem(KEY);
+      $('err').textContent = e.message;
+    }).then(function () {
+      $('go').disabled = false;
+      $('go').textContent = 'Unlock';
+    });
+  }
+
+  $('lock').addEventListener('submit', function (e) {
+    e.preventDefault();
+    unlock($('pw').value, $('remember').checked);
+  });
+  $('lockBtn').addEventListener('click', function () {
+    localStorage.removeItem(KEY);
+    $('dash').hidden = true; $('dash').innerHTML = '';
+    $('tools').hidden = true;
+    $('lock').hidden = false;
+    $('pw').value = '';
+  });
+  window.fallerflyStatsRender = render;   // used by previews
+  var saved = localStorage.getItem(KEY);
+  if (saved) { $('remember').checked = true; unlock(saved, true); }
+})();
+</script>
+</body>
+</html>
